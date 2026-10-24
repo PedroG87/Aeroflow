@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroFlow | Detalhes</title><link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/access.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: sidebar('avioes')}"></aside>
+    <main class="content">
+        <header th:replace="~{fragments :: topbar('Detalhes da aeronave', 'Visualize as informações técnicas e operacionais.')}"></header>
+        <a class="back-link" th:href="@{/avioes}">← Voltar para aeronaves</a>
+        <section class="aircraft-hero">
+            <div><span class="eyebrow">AERONAVE</span><h2 th:text="${aviao.modelo}">Modelo</h2><p th:text="${aviao.fabricante + ' · ' + aviao.matricula}">Fabricante</p></div>
+            <span class="status big" th:classappend="${aviao.status == 'Disponível'} ? ' ok' : (${aviao.status == 'Em voo'} ? ' flying' : ' maintenance')" th:text="${aviao.status}">Status</span>
+            <span class="aircraft-art">✈</span>
+        </section>
+        <div class="interaction-bar">
+            <div>
+                <h3>Acompanhe esta aeronave</h3>
+                <p th:if="${usuarioLogado == null}">Entre na sua conta para salvar aeronaves nos seus favoritos.</p>
+                <p th:if="${usuarioLogado != null}" th:text="${favoritado ? 'Esta aeronave já está na sua lista de favoritos.' : 'Salve esta aeronave para encontrá-la facilmente depois.'}"></p>
+            </div>
+            <a th:if="${usuarioLogado == null}" class="btn btn-primary" th:href="@{/login}">Entrar para favoritar ☆</a>
+            <form th:if="${usuarioLogado != null and !favoritado}" th:action="@{/favoritos/{id}/adicionar(id=${aviao.id})}" method="post">
+                <button class="btn btn-primary" type="submit">☆ Adicionar aos favoritos</button>
+            </form>
+            <a th:if="${usuarioLogado != null and favoritado}" class="btn btn-ghost" th:href="@{/minha-conta}">Ver meus favoritos →</a>
+        </div>
+        <div class="alert success" th:if="${mensagem}" th:text="${mensagem}"></div>
+        <section class="panel operational-edit" th:if="${podeOperar}">
+            <h3>Atualizar status operacional</h3>
+            <form class="inline-form" th:action="@{/avioes/{id}/status(id=${aviao.id})}" method="post">
+                <label for="status">Situação da aeronave</label>
+                <select id="status" name="status">
+                    <option value="Disponível" th:selected="${aviao.status == 'Disponível'}">Disponível</option>
+                    <option value="Em voo" th:selected="${aviao.status == 'Em voo'}">Em voo</option>
+                    <option value="Manutenção" th:selected="${aviao.status == 'Manutenção'}">Manutenção</option>
+                </select>
+                <button class="btn btn-primary" type="submit">Atualizar status</button>
+            </form>
+        </section>
+        <section class="details-grid">
+            <article class="panel detail-card"><small>MATRÍCULA</small><strong class="mono" th:text="${aviao.matricula}">PR-XXX</strong><p>Registro nacional</p></article>
+            <article class="panel detail-card"><small>CAPACIDADE</small><strong th:text="${aviao.capacidade}">0</strong><p>passageiros</p></article>
+            <article class="panel detail-card"><small>AUTONOMIA</small><strong th:text="${aviao.autonomia + ' km'}">0 km</strong><p>alcance máximo</p></article>
+            <article class="panel detail-card"><small>PRÓXIMA MANUTENÇÃO</small><strong th:text="${aviao.proximaManutencao}">00/00/0000</strong><p>revisão programada</p></article>
+        </section>
+        <section class="panel specs"><div class="panel-head"><div><span class="eyebrow">FICHA TÉCNICA</span><h3>Resumo operacional</h3></div></div><div class="spec-row"><span>Fabricante</span><strong th:text="${aviao.fabricante}">Fabricante</strong></div><div class="spec-row"><span>Modelo</span><strong th:text="${aviao.modelo}">Modelo</strong></div><div class="spec-row"><span>Situação atual</span><strong th:text="${aviao.status}">Status</strong></div></section>
+    </main>
+</div>
+</body>
+</html>

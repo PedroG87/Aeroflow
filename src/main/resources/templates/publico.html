@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>AeroFlow | Explorar</title><link rel="stylesheet" th:href="@{/css/style.css}"><link rel="stylesheet" th:href="@{/css/access.css}"><link rel="stylesheet" th:href="@{/css/forms.css}"></head>
+<body><div class="app-shell">
+<aside th:replace="~{fragments :: sidebar('publico')}"></aside>
+<main class="content">
+<header th:replace="~{fragments :: topbar('Explore o AeroFlow', 'Conheça as aeronaves e acompanhe nossa agenda de voos.')}"></header>
+<div class="alert success" th:if="${param.saiu}">Você saiu da sua conta.</div>
+<section class="hero-card public-hero">
+    <div><span class="pill light">SEU PRÓXIMO DESTINO COMEÇA AQUI</span>
+        <h2>O mundo da aviação.<br><em>Mais perto de você.</em></h2>
+        <p>Explore nossa frota, descubra as características de cada aeronave e encontre os próximos voos. Crie sua conta para salvar os seus favoritos.</p>
+        <div class="button-row"><a class="btn btn-light" th:href="@{/avioes}">Conhecer a frota →</a><a th:if="${usuarioLogado == null}" class="btn btn-outline" th:href="@{/cadastro}">Criar minha conta</a><a th:if="${usuarioLogado != null}" class="btn btn-outline" th:href="@{/minha-conta}">Meus favoritos ☆</a></div>
+    </div>
+    <div class="radar" aria-hidden="true"><i></i><b>✈</b></div>
+</section>
+<div class="section-heading"><div><span class="eyebrow">DESCUBRA A FROTA</span><h2>Visão geral da frota</h2></div><a th:href="@{/avioes}">Ver todas as aeronaves →</a></div>
+<section class="public-fleet">
+    <article class="panel public-aircraft" th:each="aviao, iter : ${avioes}" th:if="${iter.index < 3}">
+        <span class="aircraft-symbol" aria-hidden="true">✈</span><small th:text="${aviao.fabricante}">Fabricante</small><h3 th:text="${aviao.modelo}">Modelo</h3><p class="mono" th:text="${aviao.matricula}">Matrícula</p>
+        <div class="aircraft-specs"><span><strong th:text="${aviao.capacidade}">0</strong> passageiros</span><span><strong th:text="${aviao.autonomia}">0</strong> km</span></div>
+        <a class="btn btn-ghost" th:href="@{/avioes/{id}(id=${aviao.id})}">Explorar aeronave →</a>
+    </article>
+</section>
+<p class="empty-state panel" th:if="${#lists.isEmpty(avioes)}">A frota será publicada em breve.</p>
+<section class="panel public-agenda"><div class="panel-head"><div><span class="eyebrow">ENCONTRE SUA ROTA</span><h3>Próximos voos</h3></div><a th:href="@{/voos}">Agenda completa →</a></div>
+    <div class="flight-list"><div class="flight-row" th:each="voo : ${voos}"><span class="time" th:text="${voo.horario}">00:00</span><span><strong th:text="${voo.origem + ' → ' + voo.destino}">Rota</strong><small th:text="${voo.codigo + ' · ' + voo.aeronave}">Voo</small></span><span class="flight-state" th:text="${voo.status}">Status</span></div><p class="empty-state" th:if="${#lists.isEmpty(voos)}">Nenhum voo publicado.</p></div>
+</section>
+<section class="join-banner" th:if="${usuarioLogado == null}"><div><h3>Gostou de uma aeronave?</h3><p>Entre para criar sua coleção de favoritos e acessar sua área pessoal.</p></div><a class="btn btn-primary" th:href="@{/login}">Entrar na minha conta →</a></section>
+</main></div></body></html>

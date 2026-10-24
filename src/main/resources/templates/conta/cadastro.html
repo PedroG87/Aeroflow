@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>AeroFlow | Criar conta</title><link rel="stylesheet" th:href="@{/css/style.css}"><link rel="stylesheet" th:href="@{/css/access.css}"><link rel="stylesheet" th:href="@{/css/forms.css}"></head>
+<body><div class="app-shell"><aside th:replace="~{fragments :: sidebar('registro')}"></aside>
+<main class="content">
+<header th:replace="~{fragments :: topbar('Sua jornada começa aqui', 'Crie sua conta para interagir com o AeroFlow.')}"></header>
+<section class="auth-layout">
+    <div class="auth-story"><span class="pill light">FAÇA PARTE DO AEROFLOW</span><h2>Explore.<br>Descubra.<br>Favorite.</h2><p>O conteúdo do site é aberto. Com sua conta, você também pode salvar as aeronaves que mais gosta.</p><span class="story-plane" aria-hidden="true">✈</span></div>
+    <div class="panel auth-card"><span class="eyebrow">CADASTRO DE USUÁRIO</span><h2>Criar minha conta</h2><p>Preencha seus dados para começar.</p>
+        <form class="auth-form" th:action="@{/cadastro}" th:object="${cadastroUsuario}" method="post">
+            <div class="auth-error" role="alert" th:if="${#fields.hasErrors('*')}"><strong>Confira os dados:</strong><ul><li th:each="erro : ${#fields.errors('*')}" th:text="${erro}">Erro</li></ul></div>
+            <label for="nome">Nome<input id="nome" th:field="*{nome}" required maxlength="100" autocomplete="name" placeholder="Seu nome"></label>
+            <label for="email">E-mail<input id="email" th:field="*{email}" type="email" required maxlength="254" autocomplete="email" placeholder="voce@exemplo.com"></label>
+            <label for="senha">Senha<input id="senha" name="senha" type="password" required minlength="8" maxlength="64" autocomplete="new-password" placeholder="De 8 a 64 caracteres"></label>
+            <label for="confirmacaoSenha">Confirmar senha<input id="confirmacaoSenha" name="confirmacaoSenha" type="password" required minlength="8" maxlength="64" autocomplete="new-password" placeholder="Repita sua senha"></label>
+            <button class="btn btn-primary" type="submit">Criar conta →</button>
+        </form>
+        <p class="auth-bottom">Já tem cadastro? <a th:href="@{/login}">Entrar</a></p>
+    </div>
+</section>
+</main></div></body></html>

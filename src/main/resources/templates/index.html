@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroFlow | Visão geral</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/access.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: sidebar('dashboard')}"></aside>
+    <main class="content">
+        <header th:replace="~{fragments :: topbar('Visão geral', 'Acompanhe a frota e os próximos voos programados.')}"></header>
+
+        <section class="hero-card">
+            <div>
+                <span class="pill light">PAINEL ATUALIZADO</span>
+                <h2>Operações claras.<br><em>Decisões rápidas.</em></h2>
+                <p>Uma visão direta da disponibilidade da frota, manutenções e agenda de voos.</p>
+                <a class="btn btn-light" th:href="@{/avioes/novo}">Cadastrar aeronave <span>→</span></a>
+            </div>
+            <div class="radar" aria-hidden="true"><i></i><b>✈</b></div>
+        </section>
+
+        <section class="metrics-grid">
+            <article class="metric"><span class="metric-icon blue">✈</span><div><small>Total da frota</small><strong th:text="${totalAvioes}">0</strong><p>Aeronaves registradas</p></div></article>
+            <article class="metric"><span class="metric-icon green">✓</span><div><small>Disponíveis</small><strong th:text="${disponiveis}">0</strong><p>Prontas para operação</p></div></article>
+            <article class="metric"><span class="metric-icon cyan">↗</span><div><small>Em voo</small><strong th:text="${emVoo}">0</strong><p>Operação em andamento</p></div></article>
+            <article class="metric"><span class="metric-icon orange">⚙</span><div><small>Manutenção</small><strong th:text="${emManutencao}">0</strong><p>Em revisão técnica</p></div></article>
+        </section>
+
+        <section class="two-columns">
+            <article class="panel">
+                <div class="panel-head"><div><span class="eyebrow">FROTA</span><h3>Status das aeronaves</h3></div><a th:href="@{/avioes}">Ver todas →</a></div>
+                <div class="fleet-list">
+                    <a class="fleet-row" th:each="aviao : ${avioes}" th:href="@{/avioes/{id}(id=${aviao.id})}">
+                        <span class="plane-icon">✈</span>
+                        <span><strong th:text="${aviao.modelo}">Modelo</strong><small th:text="${aviao.matricula + ' · ' + aviao.fabricante}">Matrícula</small></span>
+                        <span class="status" th:classappend="${aviao.status == 'Disponível'} ? ' ok' : (${aviao.status == 'Em voo'} ? ' flying' : ' maintenance')" th:text="${aviao.status}">Status</span>
+                    </a>
+                </div>
+            </article>
+
+            <article class="panel">
+                <div class="panel-head"><div><span class="eyebrow">AGENDA</span><h3>Próximos voos</h3></div><a th:href="@{/voos}">Ver agenda →</a></div>
+                <div class="flight-list">
+                    <div class="flight-row" th:each="voo : ${voos}">
+                        <span class="time" th:text="${voo.horario}">00:00</span>
+                        <span><strong th:text="${voo.origem + ' → ' + voo.destino}">Rota</strong><small th:text="${voo.codigo + ' · ' + voo.aeronave}">Voo</small></span>
+                        <span class="flight-state" th:text="${voo.status}">Status</span>
+                    </div>
+                </div>
+            </article>
+        </section>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

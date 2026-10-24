@@ -1,0 +1,20 @@
+target/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+.env
+.env.*
+!.env.example
+work/
+*.log
+
+# Backups e exportacoes locais do banco
+backups/
+*.dump
+*.backup
+
+# Certificados e arquivos de armazenamento de chaves
+*.p12
+*.pfx
+*.jks

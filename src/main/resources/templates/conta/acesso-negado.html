@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>AeroFlow | Acesso restrito</title><link rel="stylesheet" th:href="@{/css/style.css}"><link rel="stylesheet" th:href="@{/css/access.css}"><link rel="stylesheet" th:href="@{/css/forms.css}"></head>
+<body><div class="app-shell"><aside th:replace="~{fragments :: sidebar('')}"></aside>
+<main class="content"><header th:replace="~{fragments :: topbar('Acesso restrito', 'Esta ação não está disponível para o seu perfil.')}"></header>
+<section class="panel empty-state"><span class="empty-icon">◎</span><h2>Você pode continuar explorando</h2><p>Seu perfil não tem permissão para acessar esta área. Se precisar de acesso operacional, procure o administrador do sistema.</p><a class="btn btn-primary" th:href="@{/}">Voltar ao site →</a></section>
+</main></div></body></html>

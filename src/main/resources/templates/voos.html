@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroFlow | Voos</title><link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/access.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: sidebar('voos')}"></aside>
+    <main class="content">
+        <header th:replace="~{fragments :: topbar('Agenda de voos', 'Acompanhe as próximas operações programadas.')}"></header>
+        <section class="route-banner"><div><span class="pill light">OPERAÇÕES DO DIA</span><h2>Rotas em movimento</h2><p>Partidas programadas e situação operacional de cada voo.</p></div><span>↗</span></section>
+        <section class="panel table-panel">
+            <div class="panel-head"><div><span class="eyebrow">PRÓXIMAS PARTIDAS</span><h3 th:text="${voos.size() + ' voos programados'}">Voos</h3></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Voo</th><th>Horário</th><th>Origem</th><th>Destino</th><th>Aeronave</th><th>Situação</th></tr></thead><tbody><tr th:each="voo : ${voos}"><td class="mono strong" th:text="${voo.codigo}">AF 0000</td><td class="time-cell" th:text="${voo.horario}">00:00</td><td th:text="${voo.origem}">Origem</td><td><span class="route-arrow">→</span><span th:text="${voo.destino}">Destino</span></td><td class="mono" th:text="${voo.aeronave}">PR-XXX</td><td><span class="flight-state" th:text="${voo.status}">Status</span></td></tr></tbody></table></div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

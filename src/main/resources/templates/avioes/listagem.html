@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroFlow | Aeronaves</title><link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/access.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: sidebar('avioes')}"></aside>
+    <main class="content">
+        <header th:replace="~{fragments :: topbar('Aeronaves', 'Conheça as aeronaves e consulte seus detalhes.')}"></header>
+        <div class="toolbar">
+            <label class="search"><span>⌕</span><input id="busca" type="search" placeholder="Buscar por modelo, matrícula ou fabricante"></label>
+            <a th:if="${podeOperar}" class="btn btn-primary" th:href="@{/avioes/novo}">＋ Nova aeronave</a>
+        </div>
+        <div class="alert success" th:if="${mensagem}" th:text="${mensagem}">Sucesso</div>
+        <section class="panel table-panel">
+            <div class="panel-head"><div><span class="eyebrow">FROTA ATIVA</span><h3 th:text="${avioes.size() + ' aeronaves cadastradas'}">Aeronaves</h3></div></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Aeronave</th><th>Matrícula</th><th>Capacidade</th><th>Autonomia</th><th>Status</th><th></th></tr></thead>
+                    <tbody id="tabelaAvioes">
+                    <tr th:each="aviao : ${avioes}">
+                        <td><span class="table-plane">✈</span><span><strong th:text="${aviao.modelo}">Modelo</strong><small th:text="${aviao.fabricante}">Fabricante</small></span></td>
+                        <td class="mono" th:text="${aviao.matricula}">PR-XXX</td>
+                        <td th:text="${aviao.capacidade + ' passageiros'}">0</td>
+                        <td th:text="${aviao.autonomia + ' km'}">0 km</td>
+                        <td><span class="status" th:classappend="${aviao.status == 'Disponível'} ? ' ok' : (${aviao.status == 'Em voo'} ? ' flying' : ' maintenance')" th:text="${aviao.status}">Status</span></td>
+                        <td><a class="detail-link" th:href="@{/avioes/{id}(id=${aviao.id})}">Detalhes →</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

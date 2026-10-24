@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>AeroFlow | Entrar</title><link rel="stylesheet" th:href="@{/css/style.css}"><link rel="stylesheet" th:href="@{/css/access.css}"><link rel="stylesheet" th:href="@{/css/forms.css}"></head>
+<body><div class="app-shell"><aside th:replace="~{fragments :: sidebar('login')}"></aside>
+<main class="content">
+<header th:replace="~{fragments :: topbar('Bem-vindo de volta', 'Entre para acessar seus favoritos e os recursos da sua conta.')}"></header>
+<section class="auth-layout">
+    <div class="auth-story"><span class="pill light">SUA CONEXÃO COM A AVIAÇÃO</span><h2>Uma conta.<br>Novas possibilidades.</h2><p>Salve suas aeronaves favoritas e tenha tudo organizado na sua área pessoal.</p><span class="story-plane" aria-hidden="true">✈</span></div>
+    <div class="panel auth-card">
+        <span class="eyebrow">ACESSO À CONTA</span><h2>Entrar no AeroFlow</h2><p>Use seu e-mail e sua senha para continuar.</p>
+        <div class="auth-error" role="alert" th:if="${param.erro}">E-mail ou senha inválidos. Confira os dados e tente novamente.</div>
+        <div class="alert success" th:if="${param.cadastrado}">Conta criada com sucesso! Agora você já pode entrar.</div>
+        <form class="auth-form" th:action="@{/login}" method="post">
+            <label for="email">E-mail<input id="email" name="email" type="email" required maxlength="254" autocomplete="username" placeholder="voce@exemplo.com"></label>
+            <label for="password">Senha<input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Sua senha"></label>
+            <button class="btn btn-primary" type="submit">Entrar na minha conta →</button>
+        </form>
+        <p class="auth-bottom">Ainda não tem uma conta? <a th:href="@{/cadastro}">Cadastre-se</a></p><a class="back-link" th:href="@{/}">← Continuar explorando o site</a>
+    </div>
+</section>
+</main></div></body></html>

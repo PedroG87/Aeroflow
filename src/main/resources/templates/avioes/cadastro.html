@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroFlow | Nova aeronave</title><link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/access.css}">
+    <link rel="stylesheet" th:href="@{/css/forms.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: sidebar('cadastro')}"></aside>
+    <main class="content">
+        <header th:replace="~{fragments :: topbar('Nova aeronave', 'Inclua uma nova aeronave na frota operacional.')}"></header>
+        <section class="form-layout">
+            <form class="panel form-card" th:action="@{/avioes}" th:object="${aviao}" method="post">
+                <div class="panel-head"><div><span class="eyebrow">DADOS DA AERONAVE</span><h3>Informações de cadastro</h3></div><span class="step">1 de 1</span></div>
+                <div class="form-errors" th:if="${#fields.hasErrors('*')}" role="alert">
+                    <strong>Revise os dados do cadastro:</strong>
+                    <ul><li th:each="erro : ${#fields.errors('*')}" th:text="${erro}">Erro de validação</li></ul>
+                </div>
+                <div class="form-grid">
+                    <label><span>Matrícula</span><input th:field="*{matricula}" required maxlength="10" placeholder="Ex.: PR-AFL"><small>Código de identificação da aeronave</small></label>
+                    <label><span>Modelo</span><input th:field="*{modelo}" required placeholder="Ex.: A320neo"></label>
+                    <label><span>Fabricante</span><input th:field="*{fabricante}" required placeholder="Ex.: Airbus"></label>
+                    <label><span>Status operacional</span><select th:field="*{status}" required><option value="">Selecione</option><option value="Disponível">Disponível</option><option value="Em voo">Em voo</option><option value="Manutenção">Manutenção</option></select></label>
+                    <label><span>Capacidade</span><input th:field="*{capacidade}" type="number" min="1" required placeholder="Ex.: 186"><small>Número de passageiros</small></label>
+                    <label><span>Autonomia</span><input th:field="*{autonomia}" type="number" min="1" required placeholder="Ex.: 6300"><small>Distância máxima em quilômetros</small></label>
+                    <label class="span-2"><span>Próxima manutenção</span><input th:field="*{proximaManutencao}" required placeholder="DD/MM/AAAA" pattern="\d{2}/\d{2}/\d{4}"></label>
+                </div>
+                <div class="form-actions"><a class="btn btn-ghost" th:href="@{/avioes}">Cancelar</a><button class="btn btn-primary" type="submit">Salvar aeronave →</button></div>
+            </form>
+            <aside class="info-card">
+                <span class="info-icon">✈</span><h3>Cadastro rápido</h3><p>As aeronaves cadastradas ficam salvas e podem ser consultadas nos próximos acessos.</p>
+                <ul><li>Preencha todos os campos</li><li>Revise a matrícula informada</li><li>Defina o status atual da aeronave</li></ul>
+            </aside>
+        </section>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

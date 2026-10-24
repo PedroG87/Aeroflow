@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>AeroFlow | Minha conta</title><link rel="stylesheet" th:href="@{/css/style.css}"><link rel="stylesheet" th:href="@{/css/access.css}"><link rel="stylesheet" th:href="@{/css/forms.css}"></head>
+<body><div class="app-shell"><aside th:replace="~{fragments :: sidebar('conta')}"></aside>
+<main class="content"><header th:replace="~{fragments :: topbar('Minha conta', 'Seus dados e suas aeronaves favoritas em um só lugar.')}"></header>
+<section class="profile-banner"><span class="profile-avatar">AF</span><div><span class="pill light" th:text="${usuarioLogado.perfil}">Perfil</span><h2 th:text="${usuarioLogado.nome}">Nome</h2><p th:text="${usuarioLogado.email}">E-mail</p></div><a th:if="${podeOperar}" class="btn btn-light" th:href="@{/operacao}">Ir ao painel operacional →</a></section>
+<div class="section-heading"><div><span class="eyebrow">SUA COLEÇÃO</span><h2 th:text="${'Meus favoritos (' + favoritos.size() + ')'}">Meus favoritos</h2></div><a th:href="@{/avioes}">Explorar aeronaves →</a></div>
+<section class="public-fleet">
+    <article class="panel public-aircraft" th:each="favorito : ${favoritos}">
+        <span class="aircraft-symbol" aria-hidden="true">✈</span><small th:text="${favorito.aviao.fabricante}">Fabricante</small><h3 th:text="${favorito.aviao.modelo}">Modelo</h3><p class="mono" th:text="${favorito.aviao.matricula}">Matrícula</p>
+        <a class="btn btn-ghost" th:href="@{/avioes/{id}(id=${favorito.aviao.id})}">Ver detalhes →</a>
+        <form th:action="@{/favoritos/{id}/remover(id=${favorito.aviao.id})}" method="post"><button class="text-button" type="submit">Remover dos favoritos</button></form>
+    </article>
+</section>
+<section class="panel empty-state" th:if="${#lists.isEmpty(favoritos)}"><span class="empty-icon">☆</span><h3>Sua coleção começa com uma descoberta</h3><p>Abra os detalhes de uma aeronave e clique em adicionar aos favoritos.</p><a class="btn btn-primary" th:href="@{/avioes}">Conhecer a frota →</a></section>
+</main></div></body></html>

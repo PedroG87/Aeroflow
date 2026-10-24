@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>AeroFlow | Usuários e perfis</title><link rel="stylesheet" th:href="@{/css/style.css}"><link rel="stylesheet" th:href="@{/css/access.css}"><link rel="stylesheet" th:href="@{/css/forms.css}"></head>
+<body><div class="app-shell"><aside th:replace="~{fragments :: sidebar('admin')}"></aside>
+<main class="content"><header th:replace="~{fragments :: topbar('Usuários e perfis', 'Organize quem pode acessar cada área do AeroFlow.')}"></header>
+<div class="alert success" th:if="${mensagem}" th:text="${mensagem}"></div><div class="auth-error" role="alert" th:if="${erro}" th:text="${erro}"></div>
+<section class="permission-cards"><article class="panel"><span>USUÁRIO</span><h3>Explora e favorita</h3><p>Conta pessoal e favoritos.</p></article><article class="panel"><span>OPERADOR</span><h3>Cuida da frota</h3><p>Cadastro e status das aeronaves.</p></article><article class="panel"><span>ADMINISTRADOR</span><h3>Organiza os acessos</h3><p>Gestão da frota e dos perfis.</p></article></section>
+<section class="panel table-panel"><div class="panel-head"><div><span class="eyebrow">ADMINISTRAÇÃO</span><h3 th:text="${usuarios.size() + ' contas cadastradas'}">Contas</h3></div></div>
+<div class="table-wrap"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil atual</th><th>Alterar acesso</th></tr></thead><tbody>
+<tr th:each="conta : ${usuarios}"><td><strong th:text="${conta.nome}">Nome</strong></td><td th:text="${conta.email}">E-mail</td><td><span class="profile-tag" th:text="${conta.perfil.descricao}">Perfil</span></td><td>
+    <span th:if="${conta.id == usuarioLogado.id}" class="self-account">Sua conta</span>
+    <form class="inline-form" th:if="${conta.id != usuarioLogado.id}" th:action="@{/admin/usuarios/{id}/perfil(id=${conta.id})}" method="post">
+        <label class="sr-only" th:for="${'perfil-' + conta.id}" th:text="${'Perfil de ' + conta.nome}">Perfil</label>
+        <select name="perfil" th:id="${'perfil-' + conta.id}"><option th:each="perfil : ${perfis}" th:value="${perfil.name()}" th:text="${perfil.descricao}" th:selected="${perfil == conta.perfil}">Perfil</option></select>
+        <button class="btn btn-primary" type="submit">Salvar</button>
+    </form>
+</td></tr></tbody></table></div>
+</section>
+<p class="admin-note">Novos cadastros entram como usuários comuns. As mudanças de perfil valem no próximo acesso a uma página, inclusive em sessões abertas.</p>
+</main></div></body></html>

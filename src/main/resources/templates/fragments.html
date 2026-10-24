@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="sidebar" th:fragment="sidebar(ativo)">
+    <a class="brand" th:href="@{/}">
+        <span class="brand-mark">AF</span>
+        <span><strong>AeroFlow</strong><small>Flight Operations</small></span>
+    </a>
+    <nav aria-label="Menu principal">
+        <a th:href="@{/}" th:classappend="${ativo == 'publico'} ? ' active' : ''"><span>⌂</span> Explorar</a>
+        <a th:href="@{/avioes}" th:classappend="${ativo == 'avioes'} ? ' active' : ''"><span>✈</span> Aeronaves</a>
+        <a th:href="@{/voos}" th:classappend="${ativo == 'voos'} ? ' active' : ''"><span>↗</span> Voos</a>
+        <a th:if="${usuarioLogado != null}" th:href="@{/minha-conta}" th:classappend="${ativo == 'conta'} ? ' active' : ''"><span>☆</span> Minha conta</a>
+        <a th:if="${podeOperar}" th:href="@{/operacao}" th:classappend="${ativo == 'dashboard'} ? ' active' : ''"><span>▦</span> Painel operacional</a>
+        <a th:if="${podeOperar}" th:href="@{/avioes/novo}" th:classappend="${ativo == 'cadastro'} ? ' active' : ''"><span>＋</span> Nova aeronave</a>
+        <a th:if="${administrador}" th:href="@{/admin/usuarios}" th:classappend="${ativo == 'admin'} ? ' active' : ''"><span>◎</span> Usuários e perfis</a>
+        <a th:if="${usuarioLogado == null}" th:href="@{/login}" th:classappend="${ativo == 'login'} ? ' active' : ''"><span>→</span> Entrar</a>
+        <a th:if="${usuarioLogado == null}" th:href="@{/cadastro}" th:classappend="${ativo == 'registro'} ? ' active' : ''"><span>＋</span> Criar conta</a>
+    </nav>
+    <div class="sidebar-foot">
+        <span class="status-dot"></span>
+        <div><strong>AeroFlow</strong><small th:text="${usuarioLogado == null ? 'Explore a frota e os voos' : usuarioLogado.perfil}">Portal de aviação</small></div>
+    </div>
+</aside>
+
+<header class="topbar" th:fragment="topbar(titulo, subtitulo)">
+    <div>
+        <p class="eyebrow">AEROFLOW · FROTA E VOOS</p>
+        <h1 th:text="${titulo}">Título</h1>
+        <p class="subtitle" th:text="${subtitulo}">Subtítulo</p>
+    </div>
+    <div class="access-actions" th:if="${usuarioLogado == null}">
+        <a class="btn btn-ghost" th:href="@{/login}">Entrar</a>
+        <a class="btn btn-primary" th:href="@{/cadastro}">Criar conta</a>
+    </div>
+    <div class="access-actions" th:if="${usuarioLogado != null}">
+        <a class="operator account-chip" th:href="@{/minha-conta}">
+            <span class="avatar" aria-hidden="true">AF</span>
+            <span><strong th:text="${usuarioLogado.nome}">Nome</strong><small th:text="${usuarioLogado.perfil}">Perfil</small></span>
+        </a>
+        <form th:action="@{/logout}" method="post"><button class="btn btn-ghost" type="submit">Sair</button></form>
+    </div>
+</header>
+</body>
+</html>
