@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroFlow | Confirmar exclusão</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/access.css}">
+    <link rel="stylesheet" th:href="@{/css/forms.css}">
+</head>
+<body><div class="app-shell">
+    <aside th:replace="~{fragments :: sidebar('avioes')}"></aside>
+    <main class="content">
+        <header th:replace="~{fragments :: topbar('Excluir aeronave', 'Revise os dados antes de confirmar.') }"></header>
+        <section class="panel deletion-card">
+            <span class="eyebrow">GERENCIAMENTO DA FROTA</span>
+            <h2>Confirmar exclusão</h2>
+            <p>Você está solicitando a exclusão da aeronave <strong th:text="${aviao.matricula}">Matrícula</strong>,
+                modelo <strong th:text="${aviao.modelo}">Modelo</strong>.</p>
+            <p>A exclusão é permanente. Nenhuma alteração será feita enquanto você não confirmar.</p>
+            <div class="form-errors" th:if="${impedimento != null}" th:text="${impedimento}" role="alert"></div>
+            <form th:action="@{/avioes/{id}/excluir(id=${aviao.id})}" method="post">
+                <div class="form-actions">
+                    <a class="btn btn-ghost" th:href="@{/avioes/{id}(id=${aviao.id})}">Cancelar e voltar</a>
+                    <button class="btn btn-danger" type="submit" th:if="${impedimento == null}">Confirmar exclusão</button>
+                </div>
+            </form>
+        </section>
+    </main>
+</div></body></html>

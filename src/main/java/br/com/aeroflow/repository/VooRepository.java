@@ -11,4 +11,5 @@ public interface VooRepository extends JpaRepository<Voo, Long> {
     List<Voo> findAllByOrderByHorarioAsc();
 
     boolean existsByCodigo(String codigo);
+    boolean existsByAviaoId(Long aviaoId);
 }

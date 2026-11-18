@@ -1,0 +1,25 @@
+# Envia ao build somente os arquivos usados pelo Dockerfile.
+**
+!Dockerfile
+!.dockerignore
+!pom.xml
+!mvnw
+!.mvn/
+!.mvn/wrapper/
+!.mvn/wrapper/maven-wrapper.properties
+!src/
+!src/**
+
+# Nunca incluir segredos, backups ou logs, mesmo dentro de src/.
+**/.env
+**/.env.*
+**/*.log
+**/*.dump
+**/*.backup
+**/backups/**
+**/*.p12
+**/*.pfx
+**/*.jks
+**/*.keystore
+**/*.key
+**/*.pem

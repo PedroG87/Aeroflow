@@ -28,7 +28,8 @@ public class SegurancaConfig {
                 .authorizeHttpRequests(rotas -> rotas
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/operacao", "/operacao/**", "/avioes/novo").hasAnyRole("OPERADOR", "ADMIN")
+                        .requestMatchers("/operacao", "/operacao/**", "/avioes/novo",
+                                "/avioes/*/editar", "/avioes/*/excluir").hasAnyRole("OPERADOR", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/avioes", "/avioes/*/status").hasAnyRole("OPERADOR", "ADMIN")
                         .requestMatchers("/login", "/cadastro", "/acesso-negado", "/error").permitAll()
                         .requestMatchers(HttpMethod.GET, "/", "/avioes", "/avioes/*", "/voos",

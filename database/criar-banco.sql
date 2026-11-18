@@ -1,3 +1,3 @@
 -- Execute uma única vez conectado ao banco postgres no pgAdmin ou psql.
--- A aplicação cria as tabelas avioes e voos quando for iniciada.
+-- Flyway cria as tabelas avioes, voos, usuarios e favoritos ao iniciar a aplicacao.
 CREATE DATABASE aeroflow;

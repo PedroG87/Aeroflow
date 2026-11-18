@@ -23,6 +23,8 @@ public class DadosIniciais implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
+        // Nao recria exemplos que o operador ja editou ou removeu.
+        if (avioes.count() > 0 || voos.count() > 0) return;
         Aviao airbus = cadastrarSeAusente(new Aviao(null, "PR-AFL", "A320neo", "Airbus", 186, 6300, "Disponível", "22/10/2026"));
         Aviao boeing = cadastrarSeAusente(new Aviao(null, "PR-SKY", "737 MAX 8", "Boeing", 178, 6570, "Em voo", "05/11/2026"));
         Aviao embraer = cadastrarSeAusente(new Aviao(null, "PS-JET", "E195-E2", "Embraer", 146, 4815, "Manutenção", "18/09/2026"));

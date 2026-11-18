@@ -10,6 +10,7 @@ public interface FavoritoRepository extends JpaRepository<Favorito, Long> {
     boolean existsByUsuarioIdAndAviaoId(Long usuarioId, Long aviaoId);
     Optional<Favorito> findByUsuarioIdAndAviaoId(Long usuarioId, Long aviaoId);
     long countByUsuarioId(Long usuarioId);
+    boolean existsByAviaoId(Long aviaoId);
 
     @EntityGraph(attributePaths = "aviao")
     List<Favorito> findByUsuarioIdOrderByIdDesc(Long usuarioId);

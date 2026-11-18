@@ -1,2 +1,9 @@
 .form-errors{margin:20px 25px 0;padding:14px 16px;background:#fff0ed;border:1px solid #f3c0b8;border-radius:10px;color:#9d352c;font-size:12px;line-height:1.5}
 .form-errors ul{padding-left:18px;margin:8px 0 0}
+.management-actions{margin:20px 0;flex-wrap:wrap}
+.btn-danger{background:#b42318;color:#fff;border:1px solid #b42318}
+.btn-danger:hover{background:#8f1d14;border-color:#8f1d14}
+.deletion-card{max-width:760px;padding:28px;line-height:1.7}
+.deletion-card h2{margin:10px 0}
+.deletion-card p{margin:14px 0}
+.deletion-card .form-errors{margin:18px 0}

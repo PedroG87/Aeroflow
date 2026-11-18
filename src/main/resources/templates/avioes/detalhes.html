@@ -4,6 +4,7 @@
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AeroFlow | Detalhes</title><link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/access.css}">
+    <link rel="stylesheet" th:href="@{/css/forms.css}">
 </head>
 <body>
 <div class="app-shell">
@@ -29,6 +30,11 @@
             <a th:if="${usuarioLogado != null and favoritado}" class="btn btn-ghost" th:href="@{/minha-conta}">Ver meus favoritos →</a>
         </div>
         <div class="alert success" th:if="${mensagem}" th:text="${mensagem}"></div>
+        <div class="form-errors" th:if="${erro}" th:text="${erro}" role="alert"></div>
+        <div class="button-row management-actions" th:if="${podeOperar}">
+            <a class="btn btn-primary" th:href="@{/avioes/{id}/editar(id=${aviao.id})}">Editar aeronave</a>
+            <a class="btn btn-danger" th:href="@{/avioes/{id}/excluir(id=${aviao.id})}">Excluir aeronave</a>
+        </div>
         <section class="panel operational-edit" th:if="${podeOperar}">
             <h3>Atualizar status operacional</h3>
             <form class="inline-form" th:action="@{/avioes/{id}/status(id=${aviao.id})}" method="post">

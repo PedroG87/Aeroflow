@@ -2,20 +2,20 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AeroFlow | Nova aeronave</title><link rel="stylesheet" th:href="@{/css/style.css}">
+    <title th:text="${edicao == true ? 'AeroFlow | Editar aeronave' : 'AeroFlow | Nova aeronave'}">AeroFlow | Aeronave</title><link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/access.css}">
     <link rel="stylesheet" th:href="@{/css/forms.css}">
 </head>
 <body>
 <div class="app-shell">
-    <aside th:replace="~{fragments :: sidebar('cadastro')}"></aside>
+    <aside th:replace="~{fragments :: sidebar(${edicao == true ? 'avioes' : 'cadastro'})}"></aside>
     <main class="content">
-        <header th:replace="~{fragments :: topbar('Nova aeronave', 'Inclua uma nova aeronave na frota operacional.')}"></header>
+        <header th:replace="~{fragments :: topbar(${edicao == true ? 'Editar aeronave' : 'Nova aeronave'}, 'Preencha os dados técnicos e operacionais da aeronave.')}"></header>
         <section class="form-layout">
-            <form class="panel form-card" th:action="@{/avioes}" th:object="${aviao}" method="post">
+            <form class="panel form-card" th:action="${edicao == true} ? @{/avioes/{id}/editar(id=${aviao.id})} : @{/avioes}" th:object="${aviao}" method="post">
                 <div class="panel-head"><div><span class="eyebrow">DADOS DA AERONAVE</span><h3>Informações de cadastro</h3></div><span class="step">1 de 1</span></div>
                 <div class="form-errors" th:if="${#fields.hasErrors('*')}" role="alert">
-                    <strong>Revise os dados do cadastro:</strong>
+                    <strong th:text="${edicao == true ? 'Revise os dados da aeronave:' : 'Revise os dados do cadastro:'}">Revise os dados do cadastro:</strong>
                     <ul><li th:each="erro : ${#fields.errors('*')}" th:text="${erro}">Erro de validação</li></ul>
                 </div>
                 <div class="form-grid">
@@ -27,10 +27,10 @@
                     <label><span>Autonomia</span><input th:field="*{autonomia}" type="number" min="1" required placeholder="Ex.: 6300"><small>Distância máxima em quilômetros</small></label>
                     <label class="span-2"><span>Próxima manutenção</span><input th:field="*{proximaManutencao}" required placeholder="DD/MM/AAAA" pattern="\d{2}/\d{2}/\d{4}"></label>
                 </div>
-                <div class="form-actions"><a class="btn btn-ghost" th:href="@{/avioes}">Cancelar</a><button class="btn btn-primary" type="submit">Salvar aeronave →</button></div>
+                <div class="form-actions"><a class="btn btn-ghost" th:href="${edicao == true} ? @{/avioes/{id}(id=${aviao.id})} : @{/avioes}">Cancelar</a><button class="btn btn-primary" type="submit" th:text="${edicao == true ? 'Salvar alterações →' : 'Salvar aeronave →'}">Salvar aeronave →</button></div>
             </form>
             <aside class="info-card">
-                <span class="info-icon">✈</span><h3>Cadastro rápido</h3><p>As aeronaves cadastradas ficam salvas e podem ser consultadas nos próximos acessos.</p>
+                <span class="info-icon">✈</span><h3 th:text="${edicao == true ? 'Dados atualizados' : 'Cadastro rápido'}">Cadastro rápido</h3><p>As informações ficam salvas no banco. A edição preserva o identificador e os vínculos da aeronave.</p>
                 <ul><li>Preencha todos os campos</li><li>Revise a matrícula informada</li><li>Defina o status atual da aeronave</li></ul>
             </aside>
         </section>

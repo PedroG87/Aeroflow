@@ -82,7 +82,7 @@ sh mvnw spring-boot:run
 
 Abra [http://localhost:8080](http://localhost:8080). Para encerrar, use `Ctrl+C`.
 
-As tabelas são criadas automaticamente pelo Hibernate na primeira inicialização. A configuração `ddl-auto=update` mantém os registros nas próximas execuções e é adequada ao escopo acadêmico. Os exemplos são fictícios e inseridos somente quando a matrícula ou o código de voo ainda não existem. Reiniciar não duplica esses registros nem sobrescreve os existentes. Para usar um banco sem exemplos, defina `DADOS_EXEMPLO=false` antes da primeira execução.
+As tabelas são criadas pelas migrations do Flyway; o Hibernate usa `ddl-auto=validate` e apenas verifica o mapeamento. Os exemplos fictícios são inseridos somente se as tabelas de aeronaves e voos estiverem vazias, sem recriar exemplos editados ou excluídos. Para usar um banco sem exemplos, defina `DADOS_EXEMPLO=false` antes da primeira execução. Se este banco já era usado pela versão anterior, siga a seção **Flyway e banco existente** antes de iniciar.
 
 ## Integração com o banco
 
@@ -97,7 +97,39 @@ Formulário Thymeleaf -> AviaoController -> FrotaService -> AviaoRepository -> P
 
 Cada voo pertence a uma aeronave (`@ManyToOne`); uma aeronave pode aparecer em vários voos. O dashboard consulta o banco para montar as listas e contar aeronaves por status. A agenda também vem do PostgreSQL, com horários fictícios.
 
-O cadastro valida campos obrigatórios, números positivos, status permitido, formato da manutenção e matrícula duplicada. A matrícula é normalizada para maiúsculas. Os erros aparecem no formulário sem salvar registros inválidos. Uma aeronave inexistente retorna HTTP 404.
+Cadastro e edição validam campos obrigatórios, números positivos, status permitido, formato da manutenção e matrícula duplicada. A edição aceita a matrícula do próprio registro, preserva seu ID e os relacionamentos, e ignora IDs enviados no formulário. Os erros aparecem no formulário sem salvar dados inválidos. Uma aeronave inexistente retorna HTTP 404.
+
+## Flyway e banco existente
+
+As migrations versionadas ficam em `src/main/resources/db/migration`:
+
+- `V1__criar_frota.sql`: aeronaves e voos, incluindo a chave estrangeira.
+- `V2__criar_contas_e_favoritos.sql`: usuários, favoritos e seus relacionamentos.
+
+Em um banco novo, basta configurar as credenciais e iniciar. Flyway registra as versões e checksums em `flyway_schema_history`; reiniciar não reaplica migrations concluídas. Os testes também executam essas mesmas migrations, sem depender da criação de tabelas pelo Hibernate.
+
+Para adotar **o banco local que já contém registros da versão anterior**, faça um backup e confirme a `DB_URL` antes. No mesmo PowerShell das credenciais, habilite a adoção somente na primeira execução:
+
+```powershell
+$env:SPRING_FLYWAY_BASELINE_ON_MIGRATE = "true"
+.\mvnw.cmd spring-boot:run
+```
+
+O baseline é registrado na versão `0`, para que V1 e V2 sejam executadas. Seus comandos `CREATE TABLE IF NOT EXISTS` preservam as tabelas e os registros existentes. Depois da inicialização bem-sucedida e de encerrar a aplicação, remova a variável antes da próxima execução:
+
+```powershell
+Remove-Item Env:SPRING_FLYWAY_BASELINE_ON_MIGRATE
+```
+
+O opt-in vem desativado por segurança: não autorize a adoção automática em um banco desconhecido. Se o banco hospedado já tiver a estrutura antiga, use o mesmo opt-in temporariamente no painel do Render e remova-o após concluir a implantação.
+
+Não edite uma migration já aplicada nem apague o histórico. Novas alterações devem receber V3, V4 etc. Não há rollback automático destrutivo e `clean` está desabilitado: em caso de falha, interrompa a implantação, mantenha os dados, corrija por uma nova migration compatível ou restaure um backup previamente validado. Se uma tabela legada não corresponder às entidades, o Hibernate interromperá a inicialização em vez de tentar recriá-la.
+
+## Edição e exclusão de aeronaves
+
+Operador e administrador podem abrir os detalhes e escolher **Editar aeronave** ou **Excluir aeronave**. A edição reutiliza o formulário de cadastro preenchido. A exclusão possui uma página de confirmação e só acontece por POST com CSRF; abrir o link não apaga dados.
+
+A regra no `FrotaService` bloqueia a exclusão quando existem voos ou favoritos vinculados, preservando esses registros. A aplicação mostra o motivo, e as chaves estrangeiras protegem também contra vínculos criados simultaneamente. Os novos caminhos continuam bloqueados para visitante e usuário comum.
 
 ## Conferir a persistência
 
@@ -124,7 +156,7 @@ ORDER BY v.horario;
 java -jar target/aeroflow-0.0.1-SNAPSHOT.jar
 ```
 
-O comando `verify` executa os testes de páginas, cadastro no repositório, validação, matrícula duplicada, erro 404 e inicialização sem duplicações. Os testes automatizados usam H2 no modo PostgreSQL em um perfil isolado (`test`); não acessam o banco de desenvolvimento. A aplicação normal utiliza PostgreSQL. Para executar o JAR, mantenha as variáveis de conexão configuradas no mesmo terminal.
+O comando `verify` executa os testes de páginas, CRUD de aeronaves, validação, matrícula duplicada, confirmação/bloqueio da exclusão, permissões, CSRF, preservação dos vínculos e migrations (banco novo, reinicialização, adoção explícita de legado e checksums). Os testes automatizados usam H2 no modo PostgreSQL em um perfil isolado (`test`); não acessam o banco de desenvolvimento. A aplicação normal utiliza PostgreSQL. Para executar o JAR, mantenha as variáveis de conexão configuradas no mesmo terminal.
 
 ## Rotas principais
 
@@ -135,6 +167,9 @@ O comando `verify` executa os testes de páginas, cadastro no repositório, vali
 | GET | `/avioes/novo` | Formulário de cadastro |
 | POST | `/avioes` | Valida e salva a nova aeronave no PostgreSQL |
 | GET | `/avioes/{id}` | Detalhes de uma aeronave |
+| GET/POST | `/avioes/{id}/editar` | Formulário preenchido e atualização validada |
+| GET | `/avioes/{id}/excluir` | Confirmação da exclusão, sem apagar dados |
+| POST | `/avioes/{id}/excluir` | Exclui somente quando não há vínculos |
 | GET | `/voos` | Agenda de voos cadastrados no banco |
 
 ## Recursos do Thymeleaf
@@ -176,7 +211,7 @@ O site permite consultar a página inicial, a frota, os detalhes e a agenda sem 
 |---|---|
 | Visitante | Consultar conteúdo público e acessar login/cadastro |
 | Usuário | Consultar conteúdo, adicionar/remover seus favoritos e ver sua conta |
-| Operador | Recursos de usuário, painel operacional, cadastro de aeronaves e atualização de status |
+| Operador | Recursos de usuário, painel operacional, cadastro/edição de aeronaves, exclusão sem vínculos e atualização de status |
 | Administrador | Recursos de operador, listagem de contas e alteração de perfis |
 
 O cadastro público sempre cria um usuário comum. Somente um administrador promove uma conta a operador ou administrador. O usuário não escolhe o próprio perfil; o administrador também não pode remover o próprio acesso administrativo.
@@ -217,3 +252,51 @@ O dashboard operacional antes disponível em `/` agora fica em `/operacao`. A ra
 São adicionadas as tabelas `usuarios` e `favoritos`; `avioes` e `voos` continuam com o mesmo mapeamento. Favoritos pertencem ao usuário autenticado, sem aceitar um ID de usuário pelo formulário. Senhas do site são armazenadas como hash BCrypt. Os formulários incluem proteção CSRF, e as permissões são verificadas nas rotas do backend. Uma alteração de perfil passa a valer na próxima requisição, inclusive para sessões já abertas.
 
 Referências: [autorização no Spring Security](https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html) e [proteção CSRF](https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html).
+
+## Docker e publicação no Render
+
+O AeroFlow continua sendo um monólito: o mesmo JAR serve o backend, os templates Thymeleaf, o CSS e o JavaScript. O PostgreSQL é um serviço separado; não é copiado para a imagem nem enviado pelo Git.
+
+### Construir a imagem
+
+Com Docker instalado e em execução, abra o terminal na pasta do `pom.xml`:
+
+```powershell
+docker build -t aeroflow:local .
+```
+
+O Dockerfile usa Java 21, executa os testes com H2 isolado e copia apenas o JAR para a imagem final, que roda sem usuário root. O `.dockerignore` limita o contexto aos arquivos necessários e exclui credenciais, backups e logs. Nenhuma senha é necessária durante a construção.
+
+Para executar localmente, configure `DB_URL`, `DB_USERNAME` e `DB_PASSWORD` no terminal e repasse-as sem colocar a senha no comando:
+
+```powershell
+docker run --rm --name aeroflow -p 127.0.0.1:8080:8080 -e PORT=8080 -e DB_URL -e DB_USERNAME -e DB_PASSWORD aeroflow:local
+```
+
+A `DB_URL` precisa ser acessível de dentro do container: `localhost` dentro dele não é o seu computador. No Docker Desktop, um PostgreSQL do computador pode ser acessado por `host.docker.internal`, na porta configurada, desde que o banco permita essa origem. Não amplie regras de acesso ao banco indiscriminadamente.
+
+O perfil `render` não é ativado automaticamente no Docker local: ele exige HTTPS para o cookie de sessão. A execução normal com Maven e a conexão local existentes continuam disponíveis.
+
+### Configurar o Render
+
+1. Envie o código, o `Dockerfile` e o `.dockerignore` ao repositório Git, sem arquivos de credenciais.
+2. No Render, crie ou selecione um PostgreSQL e um **Web Service** conectado ao repositório. Use a mesma região para ambos.
+3. No Web Service, escolha **Language: Docker**, **Dockerfile Path: ./Dockerfile** e o diretório que contém o `pom.xml` como raiz do projeto. Não substitua o comando de inicialização do Dockerfile. Configure o **Health Check Path** como `/`, que também consulta os dados da aplicação.
+4. Cadastre as variáveis abaixo no painel do serviço, não em arquivos versionados:
+
+| Variável | Valor |
+|---|---|
+| `SPRING_PROFILES_ACTIVE` | `render` |
+| `DB_URL` | `jdbc:postgresql://HOST_INTERNO:5432/NOME_DO_BANCO?sslmode=require` |
+| `DB_USERNAME` | Usuário fornecido pelo PostgreSQL hospedado |
+| `DB_PASSWORD` | Senha fornecida pelo PostgreSQL hospedado |
+| `AEROFLOW_ADMIN_EMAIL` | E-mail escolhido para o primeiro administrador |
+| `AEROFLOW_ADMIN_SENHA` | Senha própria para criar o primeiro administrador |
+
+Substitua `HOST_INTERNO` e `NOME_DO_BANCO` pelos dados do Render. Não cole diretamente uma URL que começa com `postgresql://`: o driver Java espera o formato JDBC mostrado na tabela, com usuário e senha nas variáveis separadas. Após criar o administrador, remova `AEROFLOW_ADMIN_SENHA` do painel; isso não apaga a conta persistida.
+
+O Render fornece `PORT` automaticamente. A aplicação respeita esse valor e mantém `8080` como padrão local. No perfil `render`, os cookies são exclusivos para HTTPS e os cabeçalhos do proxy são reconhecidos. Os registros do PostgreSQL do computador não são transferidos automaticamente para o banco hospedado.
+
+Os arquivos de implantação não criam recursos no Render nem fazem push automaticamente. O projeto já inclui Flyway e o CRUD de aeronaves; banco e variáveis da hospedagem ainda precisam ser configurados no painel.
+
+Referências: [Docker no Render](https://render.com/docs/docker), [portas e serviços web](https://render.com/docs/web-services), [PostgreSQL no Render](https://render.com/docs/postgresql-creating-connecting) e [health checks](https://render.com/docs/health-checks).
