@@ -4,10 +4,7 @@ Sistema acadêmico de gestão de uma frota de aviões com **Spring Boot, Thymele
 
 ## Integrantes
 
-- Nome do integrante 1
-- Nome do integrante 2
-
-> Substitua os nomes acima antes de entregar o trabalho.
+Pedro Lucas Santos Gomes
 
 ## Tecnologias
 
